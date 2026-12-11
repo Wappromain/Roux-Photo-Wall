@@ -20,9 +20,8 @@ func main() {
 	seedLocal(store, logger)
 
 	theme := api.ThemeConfig{
-		Key:         env("THEME_KEY", "christmas"),
-		Label:       env("THEME_LABEL", "Christmas"),
-		FallbackKey: env("FALLBACK_THEME", "new-england"),
+		Key:   env("THEME_KEY", "christmas"),
+		Label: env("THEME_LABEL", "Christmas"),
 	}
 	apiServer := api.NewServer(store, theme, logger)
 

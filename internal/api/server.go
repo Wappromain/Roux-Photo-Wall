@@ -5,15 +5,15 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/Wappromain/roux-photo-wall/internal/photos"
 )
 
 // ThemeConfig says which theme is current and what to fall back to.
 type ThemeConfig struct {
-	Key         string // stored theme value, e.g. "christmas"
-	Label       string // shown on screen, e.g. "Christmas"
-	FallbackKey string // e.g. "new-england"
+	Key   string // stored theme value, e.g. "christmas"
+	Label string // shown on screen, e.g. "Christmas"
 }
 
 type Server struct {
@@ -44,17 +44,20 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleSlideshow(w http.ResponseWriter, r *http.Request) {
-	themed, err := s.store.List(r.Context(), s.theme.Key)
+	all, err := s.store.List(r.Context(), "")
 	if err != nil {
 		s.serverError(w, r, err)
 		return
 	}
-	fallback, err := s.store.List(r.Context(), s.theme.FallbackKey)
-	if err != nil {
-		s.serverError(w, r, err)
-		return
+	var themed, others []photos.Photo
+	for _, p := range all {
+		if strings.EqualFold(p.Theme, s.theme.Key) {
+			themed = append(themed, p)
+		} else {
+			others = append(others, p)
+		}
 	}
-	writeJSON(w, http.StatusOK, photos.BuildSlideshow(s.theme.Label, themed, fallback))
+	writeJSON(w, http.StatusOK, photos.BuildSlideshow(s.theme.Label, themed, others))
 }
 
 func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {

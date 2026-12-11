@@ -12,74 +12,101 @@
   .slide img { width: 100%; height: 100%; object-fit: contain; }
   .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 3rem;
     background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+  .caption .tag { display: inline-block; font-size: .9rem; padding: .2rem .8rem;
+    border-radius: 999px; background: rgba(255,255,255,.18); margin-bottom: .6rem; }
   .caption .text { font-size: 2rem; margin: 0 0 .4rem; }
   .caption .meta { font-size: 1.1rem; opacity: .8; margin: 0; }
-  #theme { position: fixed; top: 1.5rem; right: 2rem; z-index: 2; padding: .4rem 1rem;
-    border-radius: 999px; background: rgba(255,255,255,.15); }
-  #banner { position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 2;
-    padding: .5rem 1.2rem; border-radius: 8px; background: #b3261e; font-size: 1.1rem; }
-  #banner:empty { display: none; }
-  #empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; opacity: .7; }
+  .endcard { display: grid; place-items: center; text-align: center;
+    background: radial-gradient(circle at center, #7a1f1f, #000 70%); }
+  .endcard h1 { font-size: 4rem; margin: 0 0 1rem; }
+  .endcard p { font-size: 1.5rem; opacity: .85; margin: 0; }
 </style>
 </head>
 <body>
-<div id="theme"></div>
-<div id="banner"></div>
 <div id="stage"></div>
 
 <script>
-const SLIDE_MS = 8000;           // time per photo
-const REFRESH_MS = 5 * 60 * 1000; // re-check for new photos
-let slides = [], index = 0;
+const SLIDE_MS = 8000;
+const REFRESH_MS = 5 * 60 * 1000;
+const stage = document.getElementById('stage');
+let latest = null, order = [], index = 0;
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function makeSlide(p) {
+  const el = document.createElement('div');
+  el.className = 'slide';
+  const img = document.createElement('img');
+  img.src = '/images/' + p.imageKey;
+  img.alt = p.caption || '';
+  const cap = document.createElement('div');
+  cap.className = 'caption';
+  const tag = document.createElement('span');
+  tag.className = 'tag';
+  tag.textContent = p.theme;
+  const text = document.createElement('p');
+  text.className = 'text';
+  text.textContent = p.caption;
+  const meta = document.createElement('p');
+  meta.className = 'meta';
+  meta.textContent = [p.photographer, p.location].filter(Boolean).join(' · ');
+  cap.append(tag, text, meta);
+  el.append(img, cap);
+  return el;
+}
+
+function makeEndCard(title) {
+  const el = document.createElement('div');
+  el.className = 'slide endcard';
+  const box = document.createElement('div');
+  const h = document.createElement('h1');
+  h.textContent = title;
+  const p = document.createElement('p');
+  p.textContent = 'Roux Photography Club';
+  box.append(h, p);
+  el.append(box);
+  return el;
+}
+
+// Builds one pass through the wall. Reshuffled every pass.
+function buildCycle() {
+  if (!latest) return;
+  const list = latest.slides.slice();
+  if (latest.banner) shuffle(list);          // no theme photos yet: random order
+  order = list.map(makeSlide);
+  if (latest.banner) order.push(makeEndCard(latest.banner)); // "coming soon" last
+  if (!order.length) order.push(makeEndCard('Photos coming soon'));
+  stage.replaceChildren(...order);
+  index = 0;
+  order[0].classList.add('show');
+}
+
+function next() {
+  if (order.length < 2) return;
+  order[index].classList.remove('show');
+  index++;
+  if (index >= order.length) {
+    buildCycle();                            // new shuffle, picks up new photos
+    return;
+  }
+  order[index].classList.add('show');
+}
 
 async function load() {
   try {
     const res = await fetch('/api/slideshow');
     if (!res.ok) throw new Error('status ' + res.status);
-    const show = await res.json();
-    document.getElementById('theme').textContent = show.theme;
-    document.getElementById('banner').textContent = show.banner || '';
-    render(show.slides);
+    latest = await res.json();
+    if (order.length < 2) buildCycle();      // first load, or nothing playing yet
   } catch (e) {
-    console.error('slideshow load failed', e); // keep showing old slides
+    console.error('slideshow load failed', e);
   }
-}
-
-function render(list) {
-  const stage = document.getElementById('stage');
-  stage.innerHTML = '';
-  slides = list.map(p => {
-    const el = document.createElement('div');
-    el.className = 'slide';
-    const img = document.createElement('img');
-    img.src = '/images/' + p.imageKey;
-    img.alt = p.caption || '';
-    const cap = document.createElement('div');
-    cap.className = 'caption';
-    const text = document.createElement('p');
-    text.className = 'text';
-    text.textContent = p.caption;
-    const meta = document.createElement('p');
-    meta.className = 'meta';
-    meta.textContent = [p.photographer, p.location].filter(Boolean).join(' · ');
-    cap.append(text, meta);
-    el.append(img, cap);
-    stage.append(el);
-    return el;
-  });
-  if (!slides.length) {
-    stage.innerHTML = '<div id="empty">Photos coming soon</div>';
-    return;
-  }
-  index = 0;
-  slides[0].classList.add('show');
-}
-
-function next() {
-  if (slides.length < 2) return;
-  slides[index].classList.remove('show');
-  index = (index + 1) % slides.length;
-  slides[index].classList.add('show');
 }
 
 load();
