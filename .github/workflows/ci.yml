@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test (with race detector)
+        run: go test -race -coverprofile=coverage.out ./...
+
+      - name: Coverage report
+        if: always()
+        run: |
+          echo "## Test coverage" >> $GITHUB_STEP_SUMMARY
+          if [ -f coverage.out ]; then
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            go tool cover -func=coverage.out >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Tests failed before coverage was produced." >> $GITHUB_STEP_SUMMARY
+          fi
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t roux-photo-wall:${{ github.sha }} .
+
+      - name: Smoke test container
+        run: |
+          docker run -d -p 8080:8080 --name wall roux-photo-wall:${{ github.sha }}
+          sleep 3
+          curl -fsS localhost:8080/healthz
+          curl -fsS localhost:8080/api/slideshow
+          docker logs wall
+
+  notify:
+    needs: [test, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Slack message
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ "${{ needs.test.result }}" = "success" ] && [ "${{ needs.docker.result }}" = "success" ]; then
+            STATUS=":white_check_mark: passed"
+          else
+            STATUS=":x: FAILED (test: ${{ needs.test.result }}, docker: ${{ needs.docker.result }})"
+          fi
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          curl -fsS -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"Roux Photo Wall CI ${STATUS} on ${GITHUB_REF_NAME} (${GITHUB_SHA::7}) by ${GITHUB_ACTOR}\n${RUN_URL}\"}" \
+            "$SLACK_WEBHOOK_URL"
