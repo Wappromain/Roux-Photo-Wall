@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roux Photo Wall</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff;
+    font-family: system-ui, sans-serif; overflow: hidden; }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+  .slide.show { opacity: 1; }
+  .slide img { width: 100%; height: 100%; object-fit: contain; }
+  .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 3rem;
+    background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+  .caption .text { font-size: 2rem; margin: 0 0 .4rem; }
+  .caption .meta { font-size: 1.1rem; opacity: .8; margin: 0; }
+  #theme { position: fixed; top: 1.5rem; right: 2rem; z-index: 2; padding: .4rem 1rem;
+    border-radius: 999px; background: rgba(255,255,255,.15); }
+  #banner { position: fixed; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 2;
+    padding: .5rem 1.2rem; border-radius: 8px; background: #b3261e; font-size: 1.1rem; }
+  #banner:empty { display: none; }
+  #empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; opacity: .7; }
+</style>
+</head>
+<body>
+<div id="theme"></div>
+<div id="banner"></div>
+<div id="stage"></div>
+
+<script>
+const SLIDE_MS = 8000;           // time per photo
+const REFRESH_MS = 5 * 60 * 1000; // re-check for new photos
+let slides = [], index = 0;
+
+async function load() {
+  try {
+    const res = await fetch('/api/slideshow');
+    if (!res.ok) throw new Error('status ' + res.status);
+    const show = await res.json();
+    document.getElementById('theme').textContent = show.theme;
+    document.getElementById('banner').textContent = show.banner || '';
+    render(show.slides);
+  } catch (e) {
+    console.error('slideshow load failed', e); // keep showing old slides
+  }
+}
+
+function render(list) {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = '';
+  slides = list.map(p => {
+    const el = document.createElement('div');
+    el.className = 'slide';
+    const img = document.createElement('img');
+    img.src = '/images/' + p.imageKey;
+    img.alt = p.caption || '';
+    const cap = document.createElement('div');
+    cap.className = 'caption';
+    const text = document.createElement('p');
+    text.className = 'text';
+    text.textContent = p.caption;
+    const meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = [p.photographer, p.location].filter(Boolean).join(' · ');
+    cap.append(text, meta);
+    el.append(img, cap);
+    stage.append(el);
+    return el;
+  });
+  if (!slides.length) {
+    stage.innerHTML = '<div id="empty">Photos coming soon</div>';
+    return;
+  }
+  index = 0;
+  slides[0].classList.add('show');
+}
+
+function next() {
+  if (slides.length < 2) return;
+  slides[index].classList.remove('show');
+  index = (index + 1) % slides.length;
+  slides[index].classList.add('show');
+}
+
+load();
+setInterval(next, SLIDE_MS);
+setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>
