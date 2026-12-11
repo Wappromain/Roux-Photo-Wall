@@ -1,11 +1,15 @@
 package main
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 
 	"github.com/Wappromain/roux-photo-wall/internal/api"
 	"github.com/Wappromain/roux-photo-wall/internal/photos"
@@ -15,9 +19,23 @@ import (
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
-	// Step 6 adds: if STORE=dynamo, use DynamoDB instead.
-	var store photos.Store = photos.NewMemoryStore()
-	seedLocal(store, logger)
+	var store photos.Store
+	if os.Getenv("STORE") == "dynamo" {
+		cfg, err := config.LoadDefaultConfig(context.Background())
+		if err != nil {
+			logger.Error("aws config failed", "error", err)
+			os.Exit(1)
+		}
+		table := env("DYNAMO_TABLE", "roux-photos")
+		store = photos.NewDynamoStore(dynamodb.NewFromConfig(cfg), table)
+		logger.Info("using DynamoDB store", "table", table)
+		if os.Getenv("SEED") == "true" {
+			seedLocal(store, logger)
+		}
+	} else {
+		store = photos.NewMemoryStore()
+		seedLocal(store, logger)
+	}
 
 	theme := api.ThemeConfig{
 		Key:   env("THEME_KEY", "christmas"),
