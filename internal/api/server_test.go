@@ -14,7 +14,7 @@ import (
 	"github.com/Wappromain/roux-photo-wall/internal/photos"
 )
 
-var testTheme = ThemeConfig{Key: "christmas", Label: "Christmas", FallbackKey: "new-england"}
+var testTheme = ThemeConfig{Key: "christmas", Label: "Christmas"}
 
 var quietLogger = slog.New(slog.NewTextHandler(io.Discard, nil))
 
@@ -54,8 +54,8 @@ func TestHealth(t *testing.T) {
 	}
 }
 
-func TestSlideshowFallsBackWhenNoThemedPhotos(t *testing.T) {
-	s := newTestServer(t, photo("n1", "new-england"), photo("n2", "new-england"))
+func TestSlideshowUsesAllOtherThemesAsFallback(t *testing.T) {
+	s := newTestServer(t, photo("v1", "Views of the City"), photo("h1", "Halloween in Maine"))
 	rec := do(t, s, "GET", "/api/slideshow", nil)
 	if rec.Code != 200 {
 		t.Fatalf("status = %d", rec.Code)
@@ -67,6 +67,15 @@ func TestSlideshowFallsBackWhenNoThemedPhotos(t *testing.T) {
 	}
 	if len(show.Slides) != 2 {
 		t.Errorf("got %d slides, want 2", len(show.Slides))
+	}
+}
+
+func TestSlideshowThemeMatchIgnoresCase(t *testing.T) {
+	s := newTestServer(t, photo("c1", "Christmas"))
+	var show photos.Slideshow
+	_ = json.NewDecoder(do(t, s, "GET", "/api/slideshow", nil).Body).Decode(&show)
+	if show.Banner != "" {
+		t.Errorf("expected no banner, got %q", show.Banner)
 	}
 }
 
