@@ -125,6 +125,9 @@ jobs:
       - name: Test (with race detector)
         run: go test -race -coverprofile=coverage.out ./...
 
+      - name: Slack notifier tests (Python)
+        run: python3 -m unittest discover infra/lambda -v
+
       - name: Coverage report
         if: always()
         run: |
@@ -154,24 +157,25 @@ jobs:
           curl -fsS localhost:8080/api/slideshow
           docker logs wall
   notify:
-    needs: [test, docker]
+    needs: [test, docker, terraform, push-image, deploy]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Send Slack message
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RESULTS: "test: ${{ needs.test.result }}, docker: ${{ needs.docker.result }}, terraform: ${{ needs.terraform.result }}, push-image: ${{ needs.push-image.result }}, deploy: ${{ needs.deploy.result }}"
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
           if [ -z "$SLACK_WEBHOOK_URL" ]; then
             echo "Slack not configured yet, skipping."
             exit 0
           fi
-          if [ "${{ needs.test.result }}" = "success" ] && [ "${{ needs.docker.result }}" = "success" ]; then
-            STATUS=":white_check_mark: passed"
+          if [ "$FAILED" = "true" ]; then
+            STATUS=":x: FAILED"
           else
-            STATUS=":x: FAILED (test: ${{ needs.test.result }}, docker: ${{ needs.docker.result }})"
+            STATUS=":white_check_mark: passed"
           fi
           RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          curl -fsS -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"Roux Photo Wall CI ${STATUS} on ${GITHUB_REF_NAME} (${GITHUB_SHA::7}) by ${GITHUB_ACTOR}\n${RUN_URL}\"}" \
-            "$SLACK_WEBHOOK_URL"
+          TEXT="Roux Photo Wall CI ${STATUS} on ${GITHUB_REF_NAME} (${GITHUB_SHA::7}) by ${GITHUB_ACTOR}\n${RESULTS}\n${RUN_URL}"
+          curl -fsS -X POST -H 'Content-type: application/json' --data "{\"text\":\"${TEXT}\"}" "$SLACK_WEBHOOK_URL"

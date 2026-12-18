@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.23" # 6.23 added aws_ecs_express_gateway_service
     }
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.7"
+    }
   }
 
   # Created by infra/bootstrap. use_lockfile gives state locking with S3 alone.

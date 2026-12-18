@@ -6,3 +6,5 @@ images/
 *.tfstate.*
 tfplan
 crash.log
+.build/
+__pycache__/
