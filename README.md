@@ -2,9 +2,47 @@
 
 A digital photo wall for the Roux Institute in Portland, Maine. It plays a full screen slideshow of photos taken by members of the Roux Photography Club, each with a caption showing the photographer, the location, and a short line about the shot.
 
+**Live:** https://ro-dcc807ba183b4fca8b195c97fed69d97.ecs.us-east-2.on.aws
+(the address changes if the service is recreated; see [Pausing to save cost](#pausing-to-save-cost))
+
 The wall is organized around a monthly theme. December's theme is **Christmas**. Until enough themed photos come in, the wall shuffles every other club photo and ends each pass with a "Christmas collection coming soon" card. As themed photos are added, the wall switches automatically to showing two themed photos for every other photo, with no code changes needed.
 
 This MVP was built as the final project for a Cloud Computing with Go course, as a pilot before proposing the wall to Roux as an ongoing tool.
+
+**Presentation:** [docs/Roux_Photo_Wall.pptx](docs/Roux_Photo_Wall.pptx)
+
+---
+
+## Architecture
+
+![Roux Photo Wall architecture](docs/architecture.png)
+
+This diagram is the source of truth for the system's shape. (`docs/architecture.svg` is the editable version.)
+
+| Component | Service | Why |
+|---|---|---|
+| App | Go in Docker on **ECS Fargate**, through **ECS Express Mode** | No servers to manage; health checked, self healing, scales from 1 to 2 tasks |
+| Entry point | Application Load Balancer (created by Express Mode) | Public **HTTPS** address; only sends traffic to tasks passing `/healthz` |
+| Photo metadata | DynamoDB (on demand) | Near zero cost at school scale, safe concurrent writes, new fields need no migration |
+| Photo files | S3 | Cheap, durable storage; only the `photos/` prefix is publicly readable |
+| Images | ECR | One image per commit, scanned on push |
+| Logs and monitoring | CloudWatch | Logs, metrics, dashboard and alarm, all built from the app's JSON logs |
+| Alerts | SNS email | Alarm and recovery emails when server errors occur |
+| CI/CD | GitHub Actions | Tests, builds and deploys every push to `main` |
+| Access | IAM roles + GitHub OIDC | No access keys stored anywhere |
+
+### No stored keys
+
+Every part of the system gets short lived credentials from an IAM role:
+
+| Role | Used by | Allows |
+|---|---|---|
+| `roux-wall-ecs-task` | The Go app | Four DynamoDB actions on the `roux-photos` table |
+| `roux-wall-ecs-execution` | ECS | Pulling the image from ECR and writing logs |
+| `roux-wall-ecs-infra` | ECS Express Mode | Managing the load balancer, scaling and networking |
+| `roux-wall-github-actions` | GitHub Actions (OIDC) | Pushing to this ECR repository and deploying the service; trusted only for `main` of this repository |
+
+Because logging belongs to the execution role, removing the app's database access can never hide its own errors.
 
 ---
 
@@ -17,36 +55,7 @@ This MVP was built as the final project for a Cloud Computing with Go course, as
 - Graceful failure handling: an open wall keeps playing if the backend fails, and a fresh load shows a friendly message
 - Structured JSON logging for every request
 - CloudWatch metrics, dashboard, and an email alarm on server errors
-- CI on every push: vet, race detector tests, coverage report, Docker build, and a live container smoke test
-
----
-
-## Architecture
-
-```
-            Browser (display screen)
-                    │
-                    ▼
-        EC2 (t3.micro, Amazon Linux 2023)
-        └── Docker container: Go server ──────► DynamoDB (photo metadata)
-                    │        │
-                    │        └── /images/* redirect ──► S3 (photo files, public read)
-                    │
-                    └── JSON logs ──► CloudWatch Logs
-                                         │
-                                         ├── Metric filters ──► Dashboard
-                                         └── Alarm ──► SNS ──► Email
-```
-
-| Component | Service | Why |
-|---|---|---|
-| App server | Go in Docker on EC2 | One small, predictable server; logs ship to CloudWatch through Docker's awslogs driver |
-| Photo metadata | DynamoDB (on demand) | Serverless, near zero cost at school scale, safe concurrent writes, new fields need no migration |
-| Photo files | S3 | Cheap, durable storage; only the `photos/` prefix is publicly readable |
-| Logs and monitoring | CloudWatch | Logs, metrics, dashboard, and alarms in one place, built from the app's JSON logs |
-| Alerts | SNS email | Alarm and recovery emails when server errors occur |
-| CI | GitHub Actions | Tests, coverage, Docker build, and smoke test on every push |
-| Access | IAM role | The server has no stored keys and can reach only one table and one log group |
+- Push to `main` and the new version is tested, built and live on ECS within minutes
 
 ---
 
@@ -57,8 +66,9 @@ cmd/server/          main.go (wiring and config), seed.go (local sample data)
 internal/photos/     Photo model, Store interface, MemoryStore, DynamoStore, slideshow ordering
 internal/api/        HTTP handlers, request logging middleware
 web/                 index.html (slideshow page), embedded into the binary
-deploy/              IAM policies, EC2 startup script, redeploy script, dashboard config
-.github/workflows/   CI pipeline
+deploy/              ECS task definition, IAM policies, service script, dashboard config
+docs/                Architecture diagram
+.github/workflows/   CI/CD pipeline
 Dockerfile           Two stage build into a small distroless image
 ```
 
@@ -76,7 +86,7 @@ type Store interface {
 }
 ```
 
-`MemoryStore` is used for tests and local development. `DynamoStore` is used in production. `main.go` picks one based on the `STORE` environment variable, and the rest of the app never knows which it is using. Tests can also use a deliberately broken store to prove the API handles outages correctly.
+`MemoryStore` is used for tests and local development. `DynamoStore` is used in production. `main.go` picks one based on the `STORE` environment variable, and the rest of the app never knows which it is using. Tests also use a deliberately broken store to prove the API handles outages correctly.
 
 ---
 
@@ -84,7 +94,7 @@ type Store interface {
 
 | Method | Route | Description | Responses |
 |---|---|---|---|
-| GET | `/healthz` | Health check | 200 |
+| GET | `/healthz` | Health check (used by the load balancer) | 200 |
 | GET | `/api/slideshow` | Ordered slides for the display | 200, 500 |
 | GET | `/api/photos?theme=` | List photos, optionally by theme | 200, 500 |
 | GET | `/api/photos/{id}` | Get one photo | 200, 404, 500 |
@@ -120,15 +130,15 @@ go run ./cmd/server
 
 3. Open http://localhost:8080
 
-This uses the in-memory store and serves images from the local `images/` folder. The `images/` folder is gitignored so member photos stay out of the repository.
+This uses the in-memory store and serves images from the local `images/` folder, which is gitignored so member photos stay out of the repository.
 
 ### Running locally against AWS
 
 ```bash
 aws login
 eval "$(aws configure export-credentials --format env)"
-AWS_REGION=us-east-2 STORE=dynamo SEED=true \
-IMAGE_BASE_URL=https://<bucket>.s3.us-east-2.amazonaws.com \
+AWS_REGION=us-east-2 STORE=dynamo \
+IMAGE_BASE_URL=https://roux-photo-wall-wappromain.s3.us-east-2.amazonaws.com \
 go run ./cmd/server
 ```
 
@@ -152,42 +162,62 @@ go run ./cmd/server
 go test -cover ./...
 ```
 
-On Linux and in CI, tests also run with the race detector (`go test -race`). Current coverage: 100% for `internal/photos`, over 90% for `internal/api`.
+CI also runs the race detector (`go test -race`). Coverage is 90% to 100% across the `photos` and `api` packages.
 
 Tests cover store behavior, slideshow ordering and fallback, every API route and error code, request logging levels, DynamoDB error mapping (using a fake client, so CI never calls AWS), and 500 handling through a deliberately broken store.
 
 ---
 
-## CI pipeline
+## CI/CD
 
 Every push to `main` runs `.github/workflows/ci.yml`:
 
 1. **test**: `go vet`, tests with the race detector, and a coverage table on the run summary page
 2. **docker**: builds the image, starts it, and sends real requests to `/healthz` and `/api/slideshow`
-3. **notify**: posts the result to Slack when the `SLACK_WEBHOOK_URL` secret is set
+3. **push-image**: signs in to AWS through OIDC and pushes the image to ECR, tagged with the commit ID and `latest`
+4. **deploy**: registers a new task definition revision for that commit, points the Express Mode service at it, waits until the service is stable, then checks the live `/healthz`
+5. **notify**: posts the result to Slack when the `SLACK_WEBHOOK_URL` secret is set
+
+An image that fails its tests never reaches ECR, and every running version maps to an exact commit. Pull requests run steps 1 and 2 only.
+
+To see what is running:
+
+```bash
+aws ecs describe-express-gateway-service \
+  --service-arn arn:aws:ecs:us-east-2:078852545386:service/default/roux-photo-wall \
+  --query "service.activeConfigurations[].taskDefinitionArn" --output text
+```
 
 ---
 
-## Deployment (AWS, us-east-2)
+## AWS setup (us-east-2)
 
-One time setup, using files in `deploy/`:
+These resources were created once with the AWS CLI. The files they use are in `deploy/` unless noted.
 
-1. S3 bucket with a public read policy on `photos/*`, then upload photos
-2. DynamoDB table `roux-photos` with partition key `id` (string), on demand billing
-3. CloudWatch log group `/roux-photo-wall` with 14 day retention
-4. IAM role `roux-wall-ec2` using `ec2-trust.json` and `ec2-policy.json`, plus `AmazonSSMManagedInstanceCore`
-5. Security group allowing port 80
-6. EC2 `t3.micro` launched with `user-data.sh`, which installs Docker, clones this repo, builds the image, and runs it
+| Resource | Name | Files |
+|---|---|---|
+| S3 bucket | `roux-photo-wall-wappromain` | `bucket-policy.json` in the repo root (public read on `photos/*`) |
+| DynamoDB table | `roux-photos` (partition key `id`, on demand) | |
+| CloudWatch log group | `/roux-photo-wall` (14 day retention) | |
+| ECR repository | `roux-photo-wall` (scan on push) | |
+| GitHub OIDC role | `roux-wall-github-actions` | `github-oidc-trust.json`, `github-ecr-push-policy.json`, `github-ecs-deploy-policy.json` |
+| ECS roles | `roux-wall-ecs-execution`, `roux-wall-ecs-infra`, `roux-wall-ecs-task` | `ecs-tasks-trust.json`, `ecs-infra-trust.json`, `ecs-task-policy.json` |
+| Task definition | `roux-photo-wall` | `task-definition.json` |
+| ECS Express Mode service | `roux-photo-wall` in cluster `default` | `create-service.sh` |
+| Dashboard | `RouxPhotoWall` | `dashboard.json` |
 
-### Redeploying
+**Note on the OIDC trust policy:** GitHub's token subject includes permanent owner and repository IDs (`repo:Wappromain@55459781/Roux-Photo-Wall@1491949811:ref:refs/heads/main`), so the trust policy must match that exact string. The trust policy also allows `sts:TagSession`, which the credentials action requires.
 
-Push to `main`, then:
+### Pausing to save cost
+
+The load balancer costs money every hour, even with no visitors. To pause the wall between demos, delete the Express Mode service; the data, images, roles, task definitions and monitoring all stay. To bring it back:
 
 ```bash
-aws ssm send-command --instance-ids <instance-id> \
-  --document-name AWS-RunShellScript \
-  --parameters 'commands=["cd /opt/wall && git pull && bash deploy/redeploy.sh"]'
+aws login
+bash deploy/create-service.sh
 ```
+
+Deployment takes about 5 to 10 minutes, and the service gets a **new URL**, shown by `aws ecs describe-express-gateway-service`.
 
 ---
 
@@ -210,44 +240,49 @@ Every request writes one JSON line:
 | `duration_ms` | How long the request took |
 | `error` | The underlying cause (only on `request failed` lines) |
 
-A failed request produces two lines: `request failed` explains why it failed, and `request` records what the user received. Users only ever see a generic `internal server error`, while the full cause stays in the private logs.
-
-Follow logs live:
+A failed request produces two lines: `request failed` explains why it failed, and `request` records what the user received. Users only ever see a generic `internal server error`; the full cause stays in the private logs. Log streams are named `ecs/Main/<task id>`, so each line shows which task wrote it.
 
 ```bash
 aws logs tail /roux-photo-wall --follow
 ```
 
-### Metrics, dashboard, and alarm
+### Metrics, dashboard and alarm
 
 Metric filters turn log lines into metrics in the `RouxPhotoWall` namespace:
 
-- `RequestCount`: every request line
+- `RequestCount`: every request line except load balancer health checks (`/healthz`)
 - `ErrorCount`: every `ERROR` line
-- `LatencyMs`: the `duration_ms` field
+- `LatencyMs`: the `duration_ms` field, also excluding health checks
 
-The `RouxPhotoWall` CloudWatch dashboard shows requests per minute, server errors, p90 latency, and a live table of recent errors.
+The `RouxPhotoWall` dashboard shows requests per minute, server errors, p90 latency, and a live table of recent errors.
 
-The `roux-wall-errors` alarm fires when one or more errors occur within a minute and emails the alert topic. A second email is sent when the alarm returns to OK.
+The `roux-wall-errors` alarm fires when one or more errors occur within a minute and emails the `roux-wall-alerts` SNS topic. A second email is sent when it returns to OK. Missing data counts as not breaching, so a quiet night never triggers it.
 
-### Testing the alarm
+### Failure drill
+
+Remove only the app's database access; logging keeps working because it uses a different role:
 
 ```bash
-# break only DynamoDB access (logging still works)
-aws iam put-role-policy --role-name roux-wall-ec2 --policy-name roux-wall-access \
-  --policy-document file://deploy/ec2-policy-logs-only.json
+# break
+aws iam delete-role-policy --role-name roux-wall-ecs-task --policy-name dynamo-access
 
-# refresh the wall, watch errors and the alarm, then restore
-aws iam put-role-policy --role-name roux-wall-ec2 --policy-name roux-wall-access \
-  --policy-document file://deploy/ec2-policy.json
+# refresh /api/slideshow a few times, then watch the errors arrive
+aws logs tail /roux-photo-wall --since 5m | grep ERROR
+
+# restore
+aws iam put-role-policy --role-name roux-wall-ecs-task \
+  --policy-name dynamo-access --policy-document file://deploy/ecs-task-policy.json
 ```
+
+Expected: `AccessDeniedException` errors in the logs, the error chart rising on the dashboard, an ALARM email within about two minutes, and an OK email after access is restored.
 
 ---
 
 ## Roadmap
 
-- Slack notifications for the CloudWatch alarm
-- Photo submission and moderation flow for club members (submitted, approved, rejected)
-- DynamoDB index on theme for faster theme queries at larger scale
-- HTTPS with a custom domain
-- Automatic deploys from CI after tests pass
+Planned work is tracked in this repository's GitHub Issues and Project board, including:
+
+- Slack alerts for CI and the CloudWatch alarm
+- Display sized copies of photos for faster loading
+- Posted timestamps and seasonal themes
+- A React site where students browse by theme or photographer, like and comment, and submit photos for moderation

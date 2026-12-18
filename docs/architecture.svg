@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1030" viewBox="0 0 1700 1030" font-family="'Open Sans', 'Segoe UI', Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="an" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#13293D"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#B3261E"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3E7C8C"/></marker></defs>
+<rect width="1700" height="1030" fill="#FFFFFF"/>
+<text x="40" y="58" font-size="32" font-weight="700" fill="#13293D">Roux Photo Wall: Architecture</text>
+<text x="40" y="88" font-size="16" fill="#5B6B79">ECS Express Mode on AWS (us-east-2), deployed automatically from GitHub Actions</text>
+<rect x="330" y="118" width="1130" height="862" rx="16" fill="none" stroke="#5B6B79" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="1440" y="964" text-anchor="end" font-size="14" font-weight="700" fill="#5B6B79">AWS account  ·  us-east-2</text>
+<rect x="360" y="175" width="560" height="300" rx="14" fill="#E1EDF0" stroke="#3E7C8C" stroke-width="1.5"/>
+<text x="380" y="203" font-size="14" font-weight="700" fill="#3E7C8C">ECS Express Mode  ·  cluster default</text>
+<rect x="40" y="280" width="210" height="100" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="145.0" y="326.45" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Display screen</text>
+<text x="145.0" y="350.45" text-anchor="middle" font-size="13.5" fill="#5B6B79">Browser plays the wall</text>
+<rect x="40" y="600" width="210" height="240" rx="12" fill="#13293D" stroke="#13293D" stroke-width="1.5"/>
+<text x="145.0" y="687.95" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">GitHub Actions</text>
+<text x="145.0" y="711.95" text-anchor="middle" font-size="13.5" fill="#C9D6DE">1  Tests + race detector</text>
+<text x="145.0" y="730.95" text-anchor="middle" font-size="13.5" fill="#C9D6DE">2  Docker smoke test</text>
+<text x="145.0" y="749.95" text-anchor="middle" font-size="13.5" fill="#C9D6DE">3  Push image to ECR</text>
+<text x="145.0" y="768.95" text-anchor="middle" font-size="13.5" fill="#C9D6DE">4  Deploy new revision</text>
+<rect x="40" y="890" width="210" height="70" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="145.0" y="921.45" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Developer</text>
+<text x="145.0" y="945.45" text-anchor="middle" font-size="13.5" fill="#5B6B79">git push to main</text>
+<rect x="385" y="275" width="185" height="110" rx="12" fill="#FFFFFF" stroke="#3E7C8C" stroke-width="1.5"/>
+<text x="477.5" y="316.95" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Load balancer</text>
+<text x="477.5" y="340.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">HTTPS endpoint</text>
+<text x="477.5" y="359.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">/healthz checks</text>
+<rect x="650" y="225" width="240" height="190" rx="12" fill="#13293D" stroke="#13293D" stroke-width="1.5"/>
+<text x="770.0" y="287.95" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">Fargate task</text>
+<text x="770.0" y="311.95" text-anchor="middle" font-size="13.5" fill="#C9D6DE">Go server in Docker</text>
+<text x="770.0" y="330.95" text-anchor="middle" font-size="13.5" fill="#C9D6DE">container Main, port 8080</text>
+<text x="770.0" y="349.95" text-anchor="middle" font-size="13.5" fill="#C9D6DE">1 to 2 tasks</text>
+<text x="770.0" y="368.95" text-anchor="middle" font-size="13.5" fill="#C9D6DE">0.25 vCPU, 512 MB</text>
+<rect x="990" y="175" width="230" height="100" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="1105.0" y="211.95" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Amazon S3</text>
+<text x="1105.0" y="235.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">Photo files</text>
+<text x="1105.0" y="254.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">public read, photos/ only</text>
+<rect x="990" y="310" width="230" height="100" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="1105.0" y="346.95" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Amazon DynamoDB</text>
+<text x="1105.0" y="370.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">roux-photos table</text>
+<text x="1105.0" y="389.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">captions and themes</text>
+<rect x="385" y="610" width="200" height="110" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="485.0" y="651.95" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">IAM role (OIDC)</text>
+<text x="485.0" y="675.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">roux-wall-github-actions</text>
+<text x="485.0" y="694.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">no stored keys</text>
+<rect x="385" y="770" width="200" height="100" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="485.0" y="816.45" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Amazon ECR</text>
+<text x="485.0" y="840.45" text-anchor="middle" font-size="13.5" fill="#5B6B79">one image per commit</text>
+<rect x="675" y="600" width="190" height="110" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="770.0" y="641.95" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">CloudWatch Logs</text>
+<text x="770.0" y="665.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">/roux-photo-wall</text>
+<text x="770.0" y="684.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">JSON, 14 day retention</text>
+<rect x="905" y="600" width="190" height="110" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="1000.0" y="641.95" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Metrics + dashboard</text>
+<text x="1000.0" y="665.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">requests, errors,</text>
+<text x="1000.0" y="684.95" text-anchor="middle" font-size="13.5" fill="#5B6B79">p90 latency</text>
+<rect x="1135" y="600" width="140" height="110" rx="12" fill="#B3261E" stroke="#B3261E" stroke-width="1.5"/>
+<text x="1205.0" y="651.45" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">Alarm</text>
+<text x="1205.0" y="675.45" text-anchor="middle" font-size="13.5" fill="#C9D6DE">1+ error in 60 s</text>
+<rect x="1305" y="600" width="135" height="110" rx="12" fill="#EEF2F5" stroke="#EEF2F5" stroke-width="1.5"/>
+<text x="1372.5" y="651.45" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Amazon SNS</text>
+<text x="1372.5" y="675.45" text-anchor="middle" font-size="13.5" fill="#5B6B79">roux-wall-alerts</text>
+<rect x="1485" y="600" width="200" height="110" rx="12" fill="#D9A441" stroke="#D9A441" stroke-width="1.5"/>
+<text x="1585.0" y="651.45" text-anchor="middle" font-size="17" font-weight="700" fill="#13293D">Northeastern inbox</text>
+<text x="1585.0" y="675.45" text-anchor="middle" font-size="13.5" fill="#13293D">ALARM and OK emails</text>
+<rect x="675" y="770" width="765" height="140" rx="12" fill="#FFFFFF" stroke="#C9D6DE" stroke-width="1.5"/>
+<text x="700" y="802" font-size="16" font-weight="700" fill="#13293D">Why this shape</text>
+<text x="700" y="832" font-size="14" fill="#5B6B79">• Stateless container: data lives in DynamoDB and S3, so tasks can be replaced or scaled with nothing lost</text>
+<text x="700" y="856" font-size="14" fill="#5B6B79">• No access keys anywhere: the app, ECS and GitHub all use IAM roles with temporary credentials</text>
+<text x="700" y="880" font-size="14" fill="#5B6B79">• Every push is tested, built, and rolled out behind health checks; a failing build never reaches ECR</text>
+<path d="M 250 330 L 385 330" fill="none" stroke="#13293D" stroke-width="2.2" marker-end="url(#an)"/>
+<text x="290" y="320" text-anchor="middle" font-size="13" font-style="italic" fill="#5B6B79">HTTPS</text>
+<path d="M 570 330 L 650 330" fill="none" stroke="#13293D" stroke-width="2.2" marker-end="url(#an)"/>
+<text x="610" y="320" text-anchor="middle" font-size="13" font-style="italic" fill="#5B6B79">:8080</text>
+<path d="M 890 360 L 990 360" fill="none" stroke="#13293D" stroke-width="2.2" marker-end="url(#an)"/>
+<text x="945" y="350" text-anchor="middle" font-size="13" font-style="italic" fill="#5B6B79">task role</text>
+<path d="M 145 280 L 145 145 L 1105 145 L 1105 175" fill="none" stroke="#13293D" stroke-width="2.2" marker-end="url(#an)"/>
+<text x="640" y="137" text-anchor="middle" font-size="13" font-style="italic" fill="#5B6B79">photos load straight from S3 (302 redirect)</text>
+<path d="M 770 415 L 770 600" fill="none" stroke="#3E7C8C" stroke-width="2.2" marker-end="url(#at)"/>
+<text x="782" y="540" text-anchor="start" font-size="13" font-style="italic" fill="#5B6B79">logs (execution role)</text>
+<path d="M 865 655 L 905 655" fill="none" stroke="#3E7C8C" stroke-width="2.2" marker-end="url(#at)"/>
+<path d="M 1095 655 L 1135 655" fill="none" stroke="#B3261E" stroke-width="2.2" marker-end="url(#ar)"/>
+<path d="M 1275 655 L 1305 655" fill="none" stroke="#B3261E" stroke-width="2.2" marker-end="url(#ar)"/>
+<path d="M 1440 655 L 1485 655" fill="none" stroke="#B3261E" stroke-width="2.2" marker-end="url(#ar)"/>
+<path d="M 145 890 L 145 840" fill="none" stroke="#13293D" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#an)"/>
+<path d="M 250 665 L 385 665" fill="none" stroke="#13293D" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#an)"/>
+<text x="290" y="655" text-anchor="middle" font-size="13" font-style="italic" fill="#5B6B79">assume role</text>
+<path d="M 250 820 L 385 820" fill="none" stroke="#13293D" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#an)"/>
+<text x="290" y="810" text-anchor="middle" font-size="13" font-style="italic" fill="#5B6B79">push image</text>
+<path d="M 585 820 L 615 820 L 615 400 L 650 400" fill="none" stroke="#13293D" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#an)"/>
+<text x="623" y="560" text-anchor="start" font-size="13" font-style="italic" fill="#5B6B79">pull image</text>
+<path d="M 145 600 L 145 450 L 360 450" fill="none" stroke="#13293D" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#an)"/>
+<text x="252" y="440" text-anchor="middle" font-size="13" font-style="italic" fill="#5B6B79">deploy new revision</text>
+<text x="40" y="1012" font-size="13" fill="#5B6B79">Solid: live traffic and data   ·   Teal: logs and metrics   ·   Red: alerting   ·   Dashed: build and deploy</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiNzhkNWRlYi1jOGM3LTQwOGMtYjY0MS1iMDZkYjAzNzNhNjYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaInrEvjvB89kR5QWyP8D1TQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoyZWFhMGNkZC05NmRjLTQwYTctOGQ0YS00MmU0M2ZkMWRiOGVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo89wlhHbJ3a+enLwHnO012gAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggE9xrD91JpAu9tFW1ZaUW7aiZxmhg4gInXGbtgFVe5NakZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaN7XT9bgmZ0pnWq4PG6tar0AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIAk+L/xY46YWDC2BD1Vm8L6fQJGD87OYe7r+AkQVCk8FZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSq0Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI3OGQ1ZGViLWM4YzctNDA4Yy1iNjQxLWIwNmRiMDM3M2E2Ni9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU0MzI5Y2NlLTYyMDMtNDUzOS05Njk3LTVkNTI3NzA3NDYyYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAT3GsP3UmkC720VbVlpRbtqJnGaGDiAidcZu2AVV7k1qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggEyTABWbB83C3GL5cANVH8tiyuaL4hEDUF53LalAoLs+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggCrlxW90rKk5y+vhGj7e8Q0de9qqN/c0gswJuKbinxfV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQF3xOUIyKyD7MLmAt6H+hroDAWt0aN3YbJMnDYcYZM46ej0iMdP6+nyfz2C4TyAQ7rHi41pIBoKJ/G0X5m7i0v0=</c2pa:manifest></metadata></svg>
