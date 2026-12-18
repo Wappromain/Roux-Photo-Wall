@@ -9,7 +9,7 @@ The wall is organized around a monthly theme. December's theme is **Christmas**.
 
 This MVP was built as the final project for a Cloud Computing with Go course, as a pilot before proposing the wall to Roux as an ongoing tool.
 
-**Presentation:** [docs/Roux_Photo_Wall.pptx](docs/Roux_Photo_Wall.pptx)
+**Presentation:** [docs/Roux_Photo_Wall.pptx](docs/Roux_Photo_Wall.pptx)  ·  **Plan:** [docs/plan.md](docs/plan.md)  ·  **User stories:** [docs/user-stories.md](docs/user-stories.md)
 
 ---
 
@@ -192,7 +192,7 @@ aws ecs describe-express-gateway-service \
 
 ## AWS setup (us-east-2)
 
-These resources were created once with the AWS CLI. The files they use are in `deploy/` unless noted.
+All of these resources are defined in Terraform in [`infra/`](infra/README.md), which also explains first time setup, pausing the wall and rebuilding from scratch. The JSON files in `deploy/` are kept for reference and for the CI deploy job (`task-definition.json`).
 
 | Resource | Name | Files |
 |---|---|---|
@@ -203,21 +203,21 @@ These resources were created once with the AWS CLI. The files they use are in `d
 | GitHub OIDC role | `roux-wall-github-actions` | `github-oidc-trust.json`, `github-ecr-push-policy.json`, `github-ecs-deploy-policy.json` |
 | ECS roles | `roux-wall-ecs-execution`, `roux-wall-ecs-infra`, `roux-wall-ecs-task` | `ecs-tasks-trust.json`, `ecs-infra-trust.json`, `ecs-task-policy.json` |
 | Task definition | `roux-photo-wall` | `task-definition.json` |
-| ECS Express Mode service | `roux-photo-wall` in cluster `default` | `create-service.sh` |
+| ECS Express Mode service | `roux-photo-wall` in cluster `default` | `infra/ecs.tf` |
 | Dashboard | `RouxPhotoWall` | `dashboard.json` |
 
 **Note on the OIDC trust policy:** GitHub's token subject includes permanent owner and repository IDs (`repo:Wappromain@55459781/Roux-Photo-Wall@1491949811:ref:refs/heads/main`), so the trust policy must match that exact string. The trust policy also allows `sts:TagSession`, which the credentials action requires.
 
 ### Pausing to save cost
 
-The load balancer costs money every hour, even with no visitors. To pause the wall between demos, delete the Express Mode service; the data, images, roles, task definitions and monitoring all stay. To bring it back:
+The load balancer costs money every hour, even with no visitors. To pause the wall between demos, remove only the Express Mode service; the data, images, roles and monitoring all stay:
 
 ```bash
-aws login
-bash deploy/create-service.sh
+cd infra
+terraform destroy -target=aws_ecs_express_gateway_service.wall
 ```
 
-Deployment takes about 5 to 10 minutes, and the service gets a **new URL**, shown by `aws ecs describe-express-gateway-service`.
+To bring it back, run `terraform apply`. Deployment takes about 5 to 10 minutes, and the service gets a **new URL**, shown by `terraform output wall_url`.
 
 ---
 
