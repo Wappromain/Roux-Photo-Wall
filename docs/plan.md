@@ -55,6 +55,7 @@ The current architecture is shown in [architecture.png](architecture.png). The m
 | Monitoring | CloudWatch logs, metric filters, dashboard and alarm | Third party monitoring | Built into AWS, fed directly by the app's JSON logs, fits the free plan. |
 | CI/CD access to AWS | GitHub OIDC with a narrowly scoped IAM role | Access keys stored as repository secrets | No long lived secret to leak; trusted only for main of this repository. |
 | Infrastructure | Terraform | AWS CLI scripts, CloudFormation | Required by the course; reproducible, reviewable in pull requests, and supports ECS Express Mode. |
+| Alarm alerts to Slack | Small Python Lambda subscribed to the alert topic | AWS Chatbot (Amazon Q Developer in chat apps), email only | One webhook shared with CI, readable message format, unit tested, and the webhook stays in SSM rather than code or state. Email remains as a second channel. |
 
 ## Build order
 
@@ -75,9 +76,11 @@ Each step is a vertical slice that ends with something demonstrable, built test 
 10. Move to ECS Express Mode with HTTPS (WAL7)
 11. CI/CD: images pushed to ECR with OIDC and deployed on every push (FND5, FND6)
 12. README and documentation (FND7)
-13. Terraform for every resource, with remote state and plan in CI (FND2 to FND4)
-14. Display sized photos (DAT4)
-15. Slack alerts for CI and the alarm (OPS5). *Demo: the full MVP.*
+13. Terraform for every resource, with remote state and plan in CI (FND2 to FND4). *Done: 24 existing resources imported, then `terraform plan` showed no changes.*
+14. Slack alerts for CI and the alarm, through a Lambda on the alert topic (OPS5). *Demo: the full MVP.*
+15. Display sized photos (DAT4). *Still to do: the one open story.*
+
+**Status:** 23 of 24 stories done (43 of 45 points). Steps 1 to 14 are complete.
 
 ## Decisions
 

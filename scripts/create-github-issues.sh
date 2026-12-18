@@ -15,12 +15,15 @@ gh issue close "$URL" --reason completed >/dev/null
 
 URL=$(gh issue create --title 'FND2: As a developer, I need every AWS resource defined in Terraform so the stack can be rebuilt with one command' --body "$(printf '**Epic:** FND: Foundation and delivery\n\n**Story:** As a developer, I need every AWS resource defined in Terraform so the stack can be rebuilt with one command\n\n**Acceptance criteria (write the test first):** terraform apply on an empty account yields a working wall; terraform plan on the live stack shows no changes\n\n**Test level:** Integration  ·  **Points:** 3  ·  **Origin:** PW-1')" --label MVP --label epic:FND --milestone MVP)
 echo "FND2 -> $URL"
+gh issue close "$URL" --reason completed >/dev/null
 
-URL=$(gh issue create --title 'FND3: As a developer, I need remote Terraform state with locking so applies are safe from any machine' --body "$(printf '**Epic:** FND: Foundation and delivery\n\n**Story:** As a developer, I need remote Terraform state with locking so applies are safe from any machine\n\n**Acceptance criteria (write the test first):** State lives in an S3 backend with locking; a second concurrent apply waits or fails\n\n**Test level:** Integration  ·  **Points:** 2  ·  **Origin:** FND2')" --label MVP --label epic:FND --milestone MVP)
+URL=$(gh issue create --title 'FND3: As a developer, I need remote Terraform state with locking so applies are safe from any machine' --body "$(printf '**Epic:** FND: Foundation and delivery\n\n**Story:** As a developer, I need remote Terraform state with locking so applies are safe from any machine\n\n**Acceptance criteria (write the test first):** State lives in a versioned, encrypted S3 backend with a lock file; a second concurrent apply waits or fails\n\n**Test level:** Integration  ·  **Points:** 2  ·  **Origin:** FND2')" --label MVP --label epic:FND --milestone MVP)
 echo "FND3 -> $URL"
+gh issue close "$URL" --reason completed >/dev/null
 
-URL=$(gh issue create --title 'FND4: As a developer, I need CI to run terraform fmt, validate and plan so infrastructure changes are reviewed' --body "$(printf '**Epic:** FND: Foundation and delivery\n\n**Story:** As a developer, I need CI to run terraform fmt, validate and plan so infrastructure changes are reviewed\n\n**Acceptance criteria (write the test first):** A pull request touching infra/ shows the plan; invalid HCL fails the build\n\n**Test level:** CI  ·  **Points:** 2  ·  **Origin:** FND3')" --label MVP --label epic:FND --milestone MVP)
+URL=$(gh issue create --title 'FND4: As a developer, I need CI to run terraform fmt, validate and plan so infrastructure changes are reviewed' --body "$(printf '**Epic:** FND: Foundation and delivery\n\n**Story:** As a developer, I need CI to run terraform fmt, validate and plan so infrastructure changes are reviewed\n\n**Acceptance criteria (write the test first):** Every push runs terraform fmt and validate, and invalid HCL fails the build; a push to main shows the plan in the run summary\n\n**Test level:** CI  ·  **Points:** 2  ·  **Origin:** FND3')" --label MVP --label epic:FND --milestone MVP)
 echo "FND4 -> $URL"
+gh issue close "$URL" --reason completed >/dev/null
 
 URL=$(gh issue create --title 'FND5: As a developer, I need each push to main built into one container image and deployed to ECS so code ships without manual steps' --body "$(printf '**Epic:** FND: Foundation and delivery\n\n**Story:** As a developer, I need each push to main built into one container image and deployed to ECS so code ships without manual steps\n\n**Acceptance criteria (write the test first):** A push to main registers a new task definition revision and the service becomes stable on it; a failing test pushes nothing to ECR\n\n**Test level:** CI  ·  **Points:** 3  ·  **Origin:** FND4')" --label MVP --label epic:FND --milestone MVP)
 echo "FND5 -> $URL"
@@ -97,7 +100,8 @@ URL=$(gh issue create --title 'OPS4: As an operator, I need a repeatable failure
 echo "OPS4 -> $URL"
 gh issue close "$URL" --reason completed >/dev/null
 
-URL=$(gh issue create --title 'OPS5: As an operator, I need Slack messages when CI or the alarm fails so problems reach the team where it talks' --body "$(printf '**Epic:** OPS: Monitoring and alerts\n\n**Story:** As an operator, I need Slack messages when CI or the alarm fails so problems reach the team where it talks\n\n**Acceptance criteria (write the test first):** A failed CI run and an alarm each post to the team'\''s Slack channel\n\n**Test level:** Integration  ·  **Points:** 2  ·  **Origin:** new')" --label MVP --label epic:OPS --milestone MVP)
+URL=$(gh issue create --title 'OPS5: As an operator, I need Slack messages when CI or the alarm fails so problems reach the team where it talks' --body "$(printf '**Epic:** OPS: Monitoring and alerts\n\n**Story:** As an operator, I need Slack messages when CI or the alarm fails so problems reach the team where it talks\n\n**Acceptance criteria (write the test first):** Every CI run posts its result per job; every alarm change (ALARM and OK) posts through a Lambda subscribed to the alert topic; the webhook is kept out of code and state\n\n**Test level:** Integration  ·  **Points:** 2  ·  **Origin:** new')" --label MVP --label epic:OPS --milestone MVP)
 echo "OPS5 -> $URL"
+gh issue close "$URL" --reason completed >/dev/null
 
 echo "Done. Add the issues to your Project board: Projects > your board > Add item > select all."

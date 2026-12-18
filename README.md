@@ -176,9 +176,10 @@ Every push to `main` runs `.github/workflows/ci.yml`:
 2. **docker**: builds the image, starts it, and sends real requests to `/healthz` and `/api/slideshow`
 3. **push-image**: signs in to AWS through OIDC and pushes the image to ECR, tagged with the commit ID and `latest`
 4. **deploy**: registers a new task definition revision for that commit, points the Express Mode service at it, waits until the service is stable, then checks the live `/healthz`
-5. **notify**: posts the result to Slack when the `SLACK_WEBHOOK_URL` secret is set
+5. **terraform**: `terraform fmt -check` and `validate` on every push; on `main` it also runs `terraform plan` and shows the result on the run summary page
+6. **notify**: posts one Slack message with the result of every job and a link to the run (skipped if the `SLACK_WEBHOOK_URL` secret is not set)
 
-An image that fails its tests never reaches ECR, and every running version maps to an exact commit. Pull requests run steps 1 and 2 only.
+The test job also runs the Python unit tests for the Slack notifier (`infra/lambda`). An image that fails its tests never reaches ECR, and every running version maps to an exact commit. Pull requests run the test, docker and terraform checks only.
 
 To see what is running:
 
@@ -205,6 +206,7 @@ All of these resources are defined in Terraform in [`infra/`](infra/README.md), 
 | Task definition | `roux-photo-wall` | `task-definition.json` |
 | ECS Express Mode service | `roux-photo-wall` in cluster `default` | `infra/ecs.tf` |
 | Dashboard | `RouxPhotoWall` | `dashboard.json` |
+| Slack notifier | Lambda `roux-wall-slack`, subscribed to `roux-wall-alerts` | `infra/slack.tf`, `infra/lambda/slack_notify.py` |
 
 **Note on the OIDC trust policy:** GitHub's token subject includes permanent owner and repository IDs (`repo:Wappromain@55459781/Roux-Photo-Wall@1491949811:ref:refs/heads/main`), so the trust policy must match that exact string. The trust policy also allows `sts:TagSession`, which the credentials action requires.
 
@@ -258,6 +260,28 @@ The `RouxPhotoWall` dashboard shows requests per minute, server errors, p90 late
 
 The `roux-wall-errors` alarm fires when one or more errors occur within a minute and emails the `roux-wall-alerts` SNS topic. A second email is sent when it returns to OK. Missing data counts as not breaching, so a quiet night never triggers it.
 
+### Slack alerts
+
+The same alarm also reaches Slack. A small Python Lambda (`roux-wall-slack`) is subscribed to the `roux-wall-alerts` topic and posts every ALARM and OK change, with the reason and a link to the dashboard. CI results reach the same channel through the notify job.
+
+The webhook URL is a secret, so it is never stored in code or in Terraform state. It lives in two places, set once by hand:
+
+```bash
+export MSYS_NO_PATHCONV=1   # Git Bash only: stops /roux-photo-wall being turned into a Windows path
+read -s URL                 # paste the webhook URL, then press Enter
+gh secret set SLACK_WEBHOOK_URL --body "$URL"
+aws ssm put-parameter --name /roux-photo-wall/slack-webhook --type SecureString --value "$URL" --overwrite
+unset URL
+```
+
+To test without breaking anything:
+
+```bash
+aws cloudwatch set-alarm-state --alarm-name roux-wall-errors --state-value ALARM --state-reason "Slack test"
+```
+
+Slack shows an ALARM message, then an OK message a minute or two later when the alarm checks itself again.
+
 ### Failure drill
 
 Remove only the app's database access; logging keeps working because it uses a different role:
@@ -282,7 +306,6 @@ Expected: `AccessDeniedException` errors in the logs, the error chart rising on 
 
 Planned work is tracked in this repository's GitHub Issues and Project board, including:
 
-- Slack alerts for CI and the CloudWatch alarm
 - Display sized copies of photos for faster loading
 - Posted timestamps and seasonal themes
 - A React site where students browse by theme or photographer, like and comment, and submit photos for moderation
