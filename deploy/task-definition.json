@@ -1,0 +1,40 @@
+{
+  "family": "roux-photo-wall",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "256",
+  "memory": "512",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "executionRoleArn": "arn:aws:iam::078852545386:role/roux-wall-ecs-execution",
+  "taskRoleArn": "arn:aws:iam::078852545386:role/roux-wall-ecs-task",
+  "containerDefinitions": [
+    {
+      "name": "Main",
+      "image": "078852545386.dkr.ecr.us-east-2.amazonaws.com/roux-photo-wall:latest",
+      "essential": true,
+      "portMappings": [
+        { "name": "http", "containerPort": 8080, "protocol": "tcp" }
+      ],
+      "environment": [
+        { "name": "STORE", "value": "dynamo" },
+        { "name": "AWS_REGION", "value": "us-east-2" },
+        { "name": "DYNAMO_TABLE", "value": "roux-photos" },
+        {
+          "name": "IMAGE_BASE_URL",
+          "value": "https://roux-photo-wall-wappromain.s3.us-east-2.amazonaws.com"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/roux-photo-wall",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
