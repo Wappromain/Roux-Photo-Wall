@@ -6,6 +6,32 @@ on:
   pull_request:
 
 jobs:
+  push-image:
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write   # lets GitHub request the short-lived AWS token
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::078852545386:role/roux-wall-github-actions
+          aws-region: us-east-2
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          docker build \
+            -t $REGISTRY/roux-photo-wall:${{ github.sha }} \
+            -t $REGISTRY/roux-photo-wall:latest .
+          docker push --all-tags $REGISTRY/roux-photo-wall
   test:
     runs-on: ubuntu-latest
     steps:
@@ -48,7 +74,6 @@ jobs:
           curl -fsS localhost:8080/healthz
           curl -fsS localhost:8080/api/slideshow
           docker logs wall
-
   notify:
     needs: [test, docker]
     if: always()
