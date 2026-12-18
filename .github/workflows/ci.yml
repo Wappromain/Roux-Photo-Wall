@@ -16,14 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show OIDC claims (temporary)
-        run: |
-          TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          PAYLOAD=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
-          while [ $(( ${#PAYLOAD} % 4 )) -ne 0 ]; do PAYLOAD="$PAYLOAD="; done
-          echo "$PAYLOAD" | base64 -d | jq '{sub, aud}'
-
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::078852545386:role/roux-wall-github-actions
@@ -40,6 +32,48 @@ jobs:
             -t $REGISTRY/roux-photo-wall:${{ github.sha }} \
             -t $REGISTRY/roux-photo-wall:latest .
           docker push --all-tags $REGISTRY/roux-photo-wall
+
+  deploy:
+    needs: push-image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      SERVICE_ARN: arn:aws:ecs:us-east-2:078852545386:service/default/roux-photo-wall
+      IMAGE: 078852545386.dkr.ecr.us-east-2.amazonaws.com/roux-photo-wall:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::078852545386:role/roux-wall-github-actions
+          aws-region: us-east-2
+
+      - name: Register task definition for this commit
+        id: taskdef
+        run: |
+          jq --arg img "$IMAGE" '.containerDefinitions[0].image = $img' \
+            deploy/task-definition.json > taskdef.json
+          ARN=$(aws ecs register-task-definition --cli-input-json file://taskdef.json \
+            --query "taskDefinition.taskDefinitionArn" --output text)
+          echo "Registered $ARN"
+          echo "arn=$ARN" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to ECS
+        run: |
+          aws ecs update-express-gateway-service \
+            --service-arn "$SERVICE_ARN" \
+            --task-definition-arn "${{ steps.taskdef.outputs.arn }}"
+          aws ecs wait services-stable --cluster default --services roux-photo-wall
+
+      - name: Check the live site
+        run: |
+          URL=$(aws ecs describe-express-gateway-service --service-arn "$SERVICE_ARN" \
+            --query "service.activeConfigurations[0].ingressPaths[0].endpoint" --output text)
+          curl -fsS "$URL/healthz"
+          echo "Deployed ${{ github.sha }} to $URL" >> "$GITHUB_STEP_SUMMARY"
   test:
     runs-on: ubuntu-latest
     steps:
